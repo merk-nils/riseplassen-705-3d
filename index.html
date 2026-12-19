@@ -555,11 +555,13 @@ for (const p of DATA.flater.renovasjon) flate(p, FLATE.asfalt, 0.05);
 }
 
 // ---------- vinduer, dører og utelys (felles for husene og carportene, fra Riseplassen)
+const matBodDor = new THREE.MeshStandardMaterial({ color: F('#f2f1ec'), roughness: 0.55 });
 function apning(type, b, h) {
   const g = new THREE.Group(), r = 0.07, dyp = 0.08;
-  const ramme = (w, hh, x, y) => { const m = boks(w, hh, dyp, matVindu); m.position.set(x, y, dyp / 2); g.add(m); };
+  const rm = type === 'bod' ? matBodDor : matVindu; // boddørene er hvite med hvit karm (Nils 19.12.2026)
+  const ramme = (w, hh, x, y) => { const m = boks(w, hh, dyp, rm); m.position.set(x, y, dyp / 2); g.add(m); };
   if (type === 'inngang' || type === 'bod') {
-    const m = boks(b, h, 0.06, type === 'bod' ? matKled : matVindu, type === 'bod'); m.position.set(0, 0, 0.03); g.add(m);
+    const m = boks(b, h, 0.06, type === 'bod' ? matBodDor : matVindu); m.position.set(0, 0, 0.03); g.add(m);
     if (type === 'inngang') for (let k = 0; k < 4; k++) { const s = boks(0.12, 0.12, 0.02, matGlass); s.position.set(-b * 0.25, h * 0.32 - k * 0.2, 0.065); g.add(s); }
     ramme(b + 0.12, 0.07, 0, h / 2 + 0.035); ramme(0.06, h, -b / 2 - 0.03, 0); ramme(0.06, h, b / 2 + 0.03, 0);
     return g;
