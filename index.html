@@ -134,6 +134,16 @@ const matRekkGlass = new THREE.MeshStandardMaterial({ color: F('#cfe6ee'), rough
 const matTak = new THREE.MeshStandardMaterial({ color: F('#2f3133'), roughness: 0.9 });
 const matMur = new THREE.MeshStandardMaterial({ color: F('#9a9a96'), roughness: 0.95 });
 const matDekke = new THREE.MeshStandardMaterial({ color: F('#6e5a48'), roughness: 0.8 });
+const matTerrasse = (() => { // terrassebord ca. 28x145, lagt parallelt med fasaden (langs x)
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), n = 8, h = 512 / n;
+  for (let k = 0; k < n; k++) {
+    const l = 38 + ((k * 37) % 11) - 5; g.fillStyle = `hsl(28, 24%, ${l}%)`; g.fillRect(0, k * h, 512, h);
+    for (let s = 0; s < 40; s++) { g.fillStyle = `rgba(40,25,15,${0.04 + ((s * 13 + k) % 7) * 0.01})`; g.fillRect((s * 97 + k * 31) % 512, k * h + 4 + (s * 7) % (h - 10), 60 + (s * 17) % 120, 1.5); }
+    g.fillStyle = '#2a1f17'; g.fillRect(0, k * h, 512, 4); // fuge ca. 5 mm
+  }
+  const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 8;
+  return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.85 });
+})();
 
 
 // ---------- asfalt og betong (illustrasjon): tegnes i nettleseren med steinkorn, flekker, slitasje og fuger
@@ -734,8 +744,8 @@ function rekkverk(x1, z1, x2, z2, type) {
 }
 for (const [navn, x0, y0, x1, y1, type] of H.balkonger) {
   const X0 = mm(x0), X1 = mm(x1), Z0 = mm(y0), Z1 = mm(y1);
-  legg(boks(X1 - X0, BOK - BUK, Z1 - Z0, matDekke), (X0 + X1) / 2, (BUK + BOK) / 2, (Z0 + Z1) / 2);
-  legg(boks(X1 - X0, 0.12, Z1 - Z0, matDekke), (X0 + X1) / 2, H.grunn + 0.06, (Z0 + Z1) / 2); // terrasse under
+  legg(boks(X1 - X0, BOK - BUK, Z1 - Z0, [matDekke, matDekke, matTerrasse, matDekke, matDekke, matDekke], true), (X0 + X1) / 2, (BUK + BOK) / 2, (Z0 + Z1) / 2);
+  legg(boks(X1 - X0, 0.12, Z1 - Z0, [matDekke, matDekke, matTerrasse, matDekke, matDekke, matDekke], true), (X0 + X1) / 2, H.grunn + 0.06, (Z0 + Z1) / 2); // terrasse under
   if (type === 'glass') { // sør: veggen er ved y0
     stolpe(X0 + 0.1, Z1 - 0.1); stolpe(X1 - 0.1, Z1 - 0.1);
     rekkverk(X0, Z1, X1, Z1, 'glass'); rekkverk(X0, Z0, X0, Z1, 'glass'); rekkverk(X1, Z0, X1, Z1, 'glass');
