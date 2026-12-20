@@ -900,7 +900,7 @@ for (const e of [0, 1]) {
       for (const [u, v] of dorer) flisR(rek(u, v), FFL[et] + 2.07, HIMLING[et]); // over døra
     }
   }
-  const [tx0, ty0, tx1, ty1] = R(...TR.apning);
+  const [tx0, ty0, tx1, ty1] = R(TR.apning[0], TR.apning[1] - 2, TR.apning[2], TR.apning[3] + 2); // 2 mm inn i veggene, så kanten av etasjeskillet ikke synes
   const V2 = ([x, y]) => new THREE.Vector2(x, y);
   const ytre = [[ix0, iy0], [ix1, iy0], [ix1, iy1], [ix0, iy1]].map(V2);
   const skille = new THREE.Shape(ytre);
@@ -961,9 +961,21 @@ for (const e of [0, 1]) {
   del(hus, 0.09, 1.06, 0.09, M.hvit, rx, FFL[2] + 0.53, zr0); // stolpe mot veggen
   { const n = Math.ceil((zr1 - zr0) / 0.11); for (let k = 1; k < n; k++) spile(rx, zr0 + (zr1 - zr0) * k / n, FFL[2] + 0.045, FFL[2] + 0.97); }
   // innervegger med døråpninger (dør 9-21, åpning ca. 2,07 m) og innerdører i hvitt, slått opp som i planen
+  // Trapperommet: veggene i 1. etasje langs nord- og sørkanten av trapphullet flyttes inn i samme plan som veggene i 2. etasje
+  // (forskjell ca. 4 mm i planene) og går helt opp til gulvet i 2. etasje. Da blir veggene glatte fra 1. etasje og opp,
+  // uten kant der etasjeskillet er (Nils 20.12.2026).
+  const [ha0, hb0, ha1, hb1] = TR.apning, sjakt = new Set();
+  IN.vegger[1] = IN.vegger[1].map(v => {
+    if (!(v[2] - v[0] > v[3] - v[1]) || v[2] <= ha0 || v[0] >= ha1) return v;
+    let w = v;
+    if (Math.abs(v[3] - hb0) <= 10) w = [v[0], v[1], v[2], hb0, ...v.slice(4)];
+    else if (Math.abs(v[1] - hb1) <= 10) w = [v[0], hb1, v[2], v[3], ...v.slice(4)];
+    else return v;
+    sjakt.add(w); return w;
+  });
   for (const et of [1, 2]) {
-    const h = HIMLING[et] - FFL[et];
     for (const v of IN.vegger[et]) {
+      const h = et === 1 && sjakt.has(v) ? FFL[2] - FFL[1] : HIMLING[et] - FFL[et];
       const langsX = v[2] - v[0] > v[3] - v[1], i0 = langsX ? v[0] : v[1], i1 = langsX ? v[2] : v[3];
       const hull = IN.dorer[et].filter(d => d[0] < v[2] && v[0] < d[2] && d[1] < v[3] && v[1] < d[3])
         .map(d => langsX ? [d[0], d[2]] : [d[1], d[3]]).sort((p, q) => p[0] - q[0]);
